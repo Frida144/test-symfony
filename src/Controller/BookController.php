@@ -17,7 +17,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class BookController extends AbstractController
 {
     public function __construct(
-        private BookService $bookService
+        private BookService $bookService,
+        private CategoryService $categoryService
     )  {}
 
     #[Route(path: '/books', name: 'app_books')]
@@ -43,6 +44,7 @@ class BookController extends AbstractController
         }
         return $this->render('book/show.html.twig', [
             'book' => $book,
+            'categories' => $this->categoryService->getCategories(),
         ]);
     }
 
@@ -79,7 +81,7 @@ class BookController extends AbstractController
     }
 
    #[Route(path: '/book/new', name: 'app_book_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN', message: 'Vous devez être administrateur pour accéder à cette page.')]
+    #[IsGranted('ROLE_USER', message: 'Vous devez être connecté pour accéder à cette page.')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $book = new Book();

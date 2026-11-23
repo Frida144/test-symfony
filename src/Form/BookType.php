@@ -29,12 +29,9 @@ class BookType extends AbstractType
                 'label' => 'Résumé',
                 'empty_data' => '',
             ])
-            ->add('publishAt', DateType::class, [
-                'label' => 'Date de publication',
-                'widget' => 'single_text',           
-                'input' => 'datetime_immutable',      
-            ])
-            ->add('categories', EntityType::class, [
+            
+             ->add('categories', EntityType::class, [
+                'placeholder' => 'Choose an option',
                 'label' => 'Catégories',
                 'class' => Category::class,
                 'choice_label' => 'name',
@@ -42,6 +39,13 @@ class BookType extends AbstractType
                 'expanded' => true,
                 'required' => false,
             ])
+
+            ->add('publishAt', DateType::class, [
+                'label' => 'Date de publication',
+                'widget' => 'single_text',           
+                'input' => 'datetime_immutable',      
+            ])
+           
         ;
     }
 
@@ -49,6 +53,6 @@ class BookType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Book::class,
-        ]);
+            ]);
     }
 }
