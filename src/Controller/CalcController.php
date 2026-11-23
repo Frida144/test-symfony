@@ -18,7 +18,7 @@ final class CalcController extends AbstractController
         } elseif ($operation === 'mult') {
             $result = $number1 * $number2;
         } elseif ($operation === 'div') {
-            $result = $number1 / $number2;
+            $result = $number2 === 0 ? 'Division par zéro impossible' : $number1 / $number2;
         } else {
             $result = 'Opération non valide';
         }

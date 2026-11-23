@@ -50,11 +50,19 @@ class RegistrationFormType extends AbstractType
             ])
             ->add('firstname', TextType::class, [
                 'label' => 'Saisir votre prénom',
-                'required' => false
+                'empty_data' => '',
+                'constraints' => [
+                    new NotBlank(message: 'Le prénom est obligatoire.'),
+                    new Length(max: 100),
+                ],
             ])
             ->add('lastname', TextType::class, [
-                'label' => 'Saisir votre prénom',
-                'required' => false
+                'label' => 'Saisir votre nom',
+                'empty_data' => '',
+                'constraints' => [
+                    new NotBlank(message: 'Le nom est obligatoire.'),
+                    new Length(max: 100),
+                ],
             ])
         ;
     }

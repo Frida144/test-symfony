@@ -47,7 +47,7 @@
                 {{ form_errors(form.categories) }}
             </fieldset>
 
-            <button type="submit" class="btn w-full justify-center py-3 text-base">Enregistrer le livre ✅</button>
+            {{ form_row(form.save) }}
         {{ form_end(form) }}
 
         <p class="mt-6 text-center">

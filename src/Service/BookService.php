@@ -4,15 +4,17 @@ namespace App\Service;
 
 use App\Entity\Book;
 use App\Repository\BookRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 class BookService
 {
     public function __construct(
-        private BookRepository $bookRepository
+        private readonly BookRepository $bookRepository,
+        private readonly EntityManagerInterface $em
     ) {}
 
     public function getBooks(): array {
-        return $this->bookRepository->findAll() ?? [];
+        return $this->bookRepository->findAll();
     }
     public function getBookById(int $id): ?Book
     {
@@ -21,11 +23,6 @@ class BookService
     public function searchByTitle(string $title): array
     {
     return $this->bookRepository->findByTitle($title);
-    }
-
-      public function getBooksByTitle(string $title): array
-    {
-        return $this->bookRepository->findByTitle($title);
     }
 
     public function getBooksByAfterPublishAt(string $date): array
@@ -48,6 +45,12 @@ class BookService
         $publishedAfter = \DateTimeImmutable::createFromFormat('!Y-m-d', $date) ?: null;
 
         return $this->bookRepository->findByFilters($category, $publishedAfter);
+    }
+    public function saveBook(Book $book): void
+    {
+        $this->em->persist($book);
+
+        $this->em->flush();
     }
 
 }

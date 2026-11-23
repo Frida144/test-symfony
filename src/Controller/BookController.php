@@ -6,7 +6,6 @@ use App\Entity\Book;
 use App\Form\BookType;
 use App\Service\BookService;
 use App\Service\CategoryService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,13 +22,12 @@ class BookController extends AbstractController
 
     #[Route(path: '/books', name: 'app_books')]
     public function index(
-        CategoryService $categoryService,
         #[MapQueryParameter] string $category = '',
         #[MapQueryParameter] string $date = '',
     ): Response {
         return $this->render('book/index.html.twig', [
             'books' => $this->bookService->getBooksByFilters($category, $date),
-            'categories' => $categoryService->getCategories(),
+            'categories' => $this->categoryService->getCategories(),
             'selectedCategory' => $category,
             'selectedDate' => $date,
         ]);
@@ -64,9 +62,11 @@ class BookController extends AbstractController
     public function showBooksByAfterPublishAt(string $date): Response 
     {
         $books = $this->bookService->getBooksByAfterPublishAt($date);
-        
+
         return $this->render('book/index.html.twig', [
-            'books' => $books
+            'books' => $books,
+            'categories' => $this->categoryService->getCategories(),
+            'selectedDate' => $date,
         ]);
     }
 
@@ -77,12 +77,13 @@ class BookController extends AbstractController
 
         return $this->render('book/index.html.twig', [
             'books' => $books,
+            'categories' => $this->categoryService->getCategories(),
         ]);
     }
 
    #[Route(path: '/book/new', name: 'app_book_new', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER', message: 'Vous devez être connecté pour accéder à cette page.')]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request): Response
     {
         $book = new Book();
 
@@ -90,16 +91,44 @@ class BookController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($book);
-            $entityManager->flush();
+            $this->bookService->saveBook($book);
 
             $this->addFlash('success', 'Livre « ' . $book->getTitle() . ' » enregistré avec succès.');
 
             return $this->redirectToRoute('app_book_show', ['id' => $book->getId()]);
         }
 
-        return $this->render('book/book_new.html.twig', [
+        return $this->render('book/book_new_edit.html.twig', [
             'form' => $form,
         ]);
+    }
+
+    #[Route(path: '/books/{id}/edit', name: 'app_book_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, int $id): Response
+    {
+        $book = $this->bookService->getBookById($id);
+
+        if (!$book) {
+            throw $this->createNotFoundException('Livre non trouvé');
+        }
+        
+        $form = $this->createForm(BookType::class, $book,[
+            'label_save_edit' => "Editer"
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            $this->bookService->saveBook($book);
+
+            $this->addFlash('notice', 'Le livre ' . $book->getTitle() . ' a été modifié');
+
+            return $this->redirectToRoute('app_book_edit', ["id"=> $id]);
+        }
+
+        return $this->render('book/book_new_edit.html.twig', [
+            'form'=> $form
+        ]); 
     }
 }

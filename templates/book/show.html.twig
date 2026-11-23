@@ -7,18 +7,22 @@
         <p class="mb-6 inline-block rounded-full bg-pink-100 px-3 py-1 text-sm font-semibold text-pink-600">✍️ Auteur : {{ book.author }}</p>
         <p class="mb-6 inline-block rounded-full bg-pink-100 px-3 py-1 text-sm font-semibold text-pink-600">🕒 Publié :  {{ book.publishAt|date('d/m/Y') }}</p>
         <div class="mb-4 flex flex-wrap gap-3">
-               <p class="mb-6 inline-block rounded-full bg-pink-100 px-3 py-1 text-sm font-semibold text-pink-600">✍️ Categorie </p>
+            <p class="mb-6 inline-block rounded-full bg-pink-100 px-3 py-1 text-sm font-semibold text-pink-600">🏷️ Catégories</p>
             {% for category in book.categories %}
-                <p href="{{ path('app_book_category', {categoryName: category.name}) }}"
-                   class=" px-2 py-0.5 text-xm text-violet-600 ">{{ category.name }}</p>
+                <a href="{{ path('app_book_category', {categoryName: category.name}) }}"
+                   class="px-2 py-0.5 text-sm text-violet-600 hover:underline">{{ category.name }}</a>
             {% endfor %}
-             </div>
-            <p class="mb-3 text-xl font-bold text-violet-700">Les catégories disponibles</p>
+        </div>
+        <p class="mb-3 text-xl font-bold text-violet-700">Les catégories disponibles</p>
+        <div class="mb-6 flex flex-wrap gap-2">
             {% for category in categories %}
-             <span class="rounded-full bg-violet-100 px-2 py-0.5 text-xm text-violet-600">{{ category.name }}</span>
+                <a href="{{ path('app_book_category', {categoryName: category.name}) }}"
+                   class="rounded-full bg-violet-100 px-2 py-0.5 text-sm text-violet-600 hover:bg-violet-200">{{ category.name }}</a>
             {% endfor %}
+        </div>
+        <a href="{{ path('app_book_edit', {id: book.id}) }}" class="btn">✏️ Modifier</a>
         <p>
-            <a href="{{ path('app_books') }}" class="btn-light"> 🔙 Retour à la liste </a>
+        <a href="{{ path('app_books') }}" class="btn-light"> 🔙 Retour à la liste </a>
         </p>
     </article>
 {% endblock body %}

@@ -4,16 +4,18 @@ namespace App\Service;
 
 use App\Entity\Category;
 use App\Repository\CategoryRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 class CategoryService
 {
     public function __construct(
-        private CategoryRepository $categoryRepository
+        private CategoryRepository $categoryRepository,
+        private EntityManagerInterface $em
     ) {}
 
     public function getCategories(): array
     {
-        return $this->categoryRepository->findAll() ?? [];
+        return $this->categoryRepository->findAll();
     }
 
     public function getCategoryById(int $id): ?Category
@@ -22,6 +24,7 @@ class CategoryService
     }
     public function saveCategory(Category $category): void
     {
-        $this->categoryRepository->save($category, true);
+        $this->em->persist($category);
+        $this->em->flush();
     }
 }

@@ -7,17 +7,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Service\CategoryService;
-use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use App\Entity\Category;
-use Symfony\Component\Security\Core\Role\Role;
+use App\Form\CategoryType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Doctrine\ORM\EntityManagerInterface;
 
 class CategoryController extends AbstractController
 {
     public function __construct(
-        private CategoryService $categoryService,
-        private EntityManagerInterface $entityManager
+        private CategoryService $categoryService
     )  {}
 
     #[Route(path:'/categories', name: 'app_categories')]
@@ -27,32 +24,22 @@ class CategoryController extends AbstractController
         //Récupération de toutes les catégories de la BDD
         $categories = $this->categoryService->getCategories();
 
-        $categoryData = [];
-        foreach ($categories as $category) {
-            $categoryData[] = [
-                'id' => $category->getId(),
-                'name' => $category->getName()
-            ];
-        }
-
         return $this->render('category/show_all_categories.html.twig',[
             'categories' => $categories,
-            'categoryData' => $categoryData
         ]);
     }
 
     #[Route(path:'/category/new', name:'app_category_new', methods:["GET", "POST"])]
-    public function new(Request $request):Response 
+    public function new(Request $request):Response
     {
         $category = new Category();
 
-        $form = $this->createForm('App\\Form\\CategoryType', $category);
+        $form = $this->createForm(CategoryType::class, $category);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->persist($category);
-            $this->entityManager->flush();
+            $this->categoryService->saveCategory($category);
             $msg = 'Catégorie enregistrée avec succès.';
 
             $this->addFlash('notice', $msg);
@@ -74,12 +61,11 @@ class CategoryController extends AbstractController
             throw $this->createNotFoundException('Catégorie non trouvée');
         }
 
-        $form = $this->createForm('App\\Form\\CategoryType', $category);
+        $form = $this->createForm(CategoryType::class, $category);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->persist($category);
-            $this->entityManager->flush();
+            $this->categoryService->saveCategory($category);
             $msg = 'Catégorie enregistrée avec succès.';
 
             $this->addFlash('notice', $msg);
