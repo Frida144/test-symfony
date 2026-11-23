@@ -131,4 +131,26 @@ class BookController extends AbstractController
             'form'=> $form
         ]); 
     }
+
+    #[Route(path: '/books/{id}/delete', name: 'app_book_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN', message: 'Vous devez être administrateur pour accéder à cette page.')]
+    public function delete(Request $request, int $id): Response
+    {
+        $book = $this->bookService->getBookById($id);
+        if(!$book) {
+            throw $this->createNotFoundException('Livre non trouvé');
+        }
+
+        if ($this->isCsrfTokenValid('delete-book-' .$id, $request->request->get('_token'))){
+         $this->bookService->deleteBook($book);
+         $this->addFlash('success', 'Le livre a été supprimé avec succès.');
+         } else {
+            $this->addFlash('danger', 'Jeton invalide, la suppression du livre a échoué.');
+         }
+        
+
+        return $this->redirectToRoute('app_books');
+    }
+
+
 }

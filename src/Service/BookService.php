@@ -52,5 +52,10 @@ class BookService
 
         $this->em->flush();
     }
+    public function deleteBook(Book $book): void
+    {
+        $this->em->remove($book);
+        $this->em->flush();
+    }
 
 }
