@@ -14,6 +14,7 @@ use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 class RegistrationFormType extends AbstractType
 {
@@ -64,8 +65,14 @@ class RegistrationFormType extends AbstractType
                     new Length(max: 100),
                 ],
             ])
+            ->add('icon', FileType::class, [
+                'label' => 'Importer une image de profil',
+                'mapped' => false,
+                'required' => false,
+            ])
         ;
-    }
+    }   
+
 
     public function configureOptions(OptionsResolver $resolver): void
     {

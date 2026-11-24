@@ -41,7 +41,7 @@ error_item_class: 'mt-1 text-sm text-rose-600'
     attr: {class: input_class, placeholder: 'jean.dupont@mail.com'}
     })) }}
 
-    <div class="grid gap-5 sm:grid-flex-2">
+    <div class="grid gap-5 sm:grid-cols-2">
         {{ form_row(registrationForm.plainPassword.first, row_vars|merge({
         label: 'Mot de passe',
         attr: {class: input_class, placeholder: '6 caractères minimum', autocomplete: 'new-password'}
@@ -52,6 +52,10 @@ error_item_class: 'mt-1 text-sm text-rose-600'
         })) }}
     </div>
 
+        {{ form_row(registrationForm.icon, row_vars|merge({
+        label: 'Importer une image de profil',
+        attr: {class: input_class}
+        })) }}
 
     {{ form_row(registrationForm.agreeTerms, row_vars|merge({
     label: 'J’accepte les conditions d’utilisation',
