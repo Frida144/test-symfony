@@ -1,0 +1,24 @@
+{# templates/weather/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Météo{% endblock %}
+
+{% block body %}
+    <h1 class="text-2xl font-bold text-violet-700 mb-4">Météo</h1>
+
+    {% if weather %}
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-violet-700 mb-2">{{ weather.name }}</h2>
+             {% set condition = weather.weather[0] %}
+             <p class="mb-3">Condition: {{ condition.description }}</p>
+             <img src="https://openweathermap.org/img/wn/{{ condition.icon }}@2x.png"
+             alt="{{ condition.description }}"
+             class="h-24 w-24">            
+            <p class="mb-3">Température: {{ weather.main.temp }} °C</p>
+            <p class="mb-3">humidité: {{ weather["main"].humidity }}%</p>
+           
+        </div>
+    {% else %}
+        <p>Aucune donnée météo disponible.</p>
+    {% endif %}
+{% endblock %}
