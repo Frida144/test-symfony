@@ -13,6 +13,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 
@@ -44,7 +45,6 @@ class RegistrationFormType extends AbstractType
                     new Length(
                         min: 6,
                         minMessage: 'Your password should be at least {{ limit }} characters',
-                        // max length allowed by Symfony for security reasons
                         max: 4096,
                     ),
                 ],
@@ -69,6 +69,12 @@ class RegistrationFormType extends AbstractType
                 'label' => 'Importer une image de profil',
                 'mapped' => false,
                 'required' => false,
+                'constraints' => [
+                    new Image(
+                        maxSize: '1024k',
+                        extensions: ['jpg', 'jpeg', 'png'],
+                    ),
+                ],
             ])
         ;
     }   
