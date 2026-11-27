@@ -25,4 +25,19 @@ class WeatherService
         }
        return [];
     }
+
+    public function getWeatherByCity(string $city): array
+    {
+        $url = "https://api.openweathermap.org/data/2.5/weather?q=" . urlencode($city) . "&appid=" . $this->apiKey . "&units=metric&lang=fr";
+
+        try {
+            $response = $this->httpClient->request(
+                'GET',
+                $url
+            );
+            return $response->toArray();
+        } catch(\Exception $e) {
+        }
+       return [];   
+    }
 }
