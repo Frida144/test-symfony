@@ -6,11 +6,13 @@ use App\Entity\Book;
 use App\Entity\Category;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 
 class BookType extends AbstractType
@@ -53,6 +55,18 @@ class BookType extends AbstractType
                 'widget' => 'single_text',
                 'input'  => 'datetime_immutable',
                 'required' => true
+            ])
+
+            ->add('cover', FileType::class, [
+                'label' => 'Importer une image de couverture',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new Image(
+                        maxSize: '1024k',
+                        extensions: ['jpg', 'jpeg', 'png'],
+                    ),
+                ],
             ])
 
             ->add('save', SubmitType::class, [
