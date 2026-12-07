@@ -4,18 +4,20 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\UserService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class RegistrationController extends AbstractController
 {
+    public function __construct(
+        private UserService $userService,
+    ) {}
+
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+    public function register(Request $request): Response
     {
         $user = new User();
         $form = $this->createForm(RegistrationFormType::class, $user);
@@ -24,7 +26,7 @@ class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $plainPassword = $form->get('plainPassword')->getData();
 
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+            $user->setPassword($plainPassword);
 
            //Recuperation de l'image
         $file = $form->get('icon')->getData();
@@ -33,16 +35,13 @@ class RegistrationController extends AbstractController
             $user->setIcon($fileName);
             $file->move('images/', $file->getClientOriginalName());
         }
-            $entityManager->persist($user);
-            $entityManager->flush();
+            $result = $this->userService->create($user);
+            $this->addFlash($result['type'], $result['message']);
 
-            return $this->redirectToRoute('app_home');
-        }
-
+            return $this->redirectToRoute($result['type'] === 'success' ? 'app_home' : 'app_register');
+        }  
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form,
         ]);
-
-        
     }
 }

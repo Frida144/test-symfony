@@ -19,6 +19,10 @@
             </div>
         </header>
 
+        {% if book.cover %}
+            <img src="{{ asset('uploads/images/' ~ book.cover) }}" alt="Couverture de {{ book.title }}" class="mb-6 max-h-80 rounded-2xl object-cover shadow">
+        {% endif %}
+
         <div class="mb-6 flex flex-wrap gap-2">
             <span class="rounded-full bg-pink-100 px-3 py-1 text-sm font-semibold text-pink-600">✍️ {{ book.author }}</span>
             <span class="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-600">🕒 Publié le {{ book.publishAt|date('d/m/Y') }}</span>

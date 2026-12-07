@@ -6,6 +6,7 @@ use App\Entity\Book;
 use App\Form\BookType;
 use App\Service\BookService;
 use App\Service\CategoryService;
+use App\Service\UploadFileService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +18,8 @@ class BookController extends AbstractController
 {
     public function __construct(
         private BookService $bookService,
-        private CategoryService $categoryService
+        private CategoryService $categoryService,
+        private UploadFileService $uploadFileService
     )  {}
 
     #[Route(path: '/books', name: 'app_books')]
@@ -91,6 +93,12 @@ class BookController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            //Recuperation de l'image de couverture
+            $file = $form->get('cover')->getData();
+            if (null != $file) {
+                $book->setCover($this->uploadFileService->upload($file));
+            }
+
             $this->bookService->saveBook($book);
 
             $this->addFlash('success', 'Livre « ' . $book->getTitle() . ' » enregistré avec succès.');
@@ -119,6 +127,11 @@ class BookController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            //Recuperation de l'image de couverture
+            $file = $form->get('cover')->getData();
+            if (null != $file) {
+                $book->setCover($this->uploadFileService->upload($file));
+            }
 
             $this->bookService->saveBook($book);
 
