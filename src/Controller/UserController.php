@@ -19,15 +19,11 @@ class UserController extends AbstractController
     )  {}
 
     #[Route(path: '/profile', name: 'app_profile')]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function index(Request $request): Response
     {
-        $user = $this->getUser();
-        if (!$user) {
-            throw $this->createNotFoundException('Utilisateur non trouvé');
-        }
-
         return $this->render('user/profile.html.twig', [
-            'user' => $user,
+            'user' => $this->getUser(),
         ]);
     }
 
