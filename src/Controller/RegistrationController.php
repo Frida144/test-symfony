@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class RegistrationController extends AbstractController
 {
     public function __construct(
-        private UserService $userService,
+        private readonly UserService $userService
     ) {}
 
     #[Route('/register', name: 'app_register')]
@@ -24,22 +24,17 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
+            //Récupération du fichier 
+            $file = $form->get('icon')->getData();
 
-            $user->setPassword($plainPassword);
+            //Appel du service
+            $flash = $this->userService->create($user, $file);
 
-           //Recuperation de l'image
-        $file = $form->get('icon')->getData();
-        if(null != $file){
-            $fileName = $file->getClientOriginalName();
-            $user->setIcon($fileName);
-            $file->move('images/', $file->getClientOriginalName());
+            $this->addFlash($flash["type"], $flash["message"]);
+
+            return $this->redirectToRoute($flash['type'] === 'success' ? 'app_login' : 'app_register');
         }
-            $result = $this->userService->create($user);
-            $this->addFlash($result['type'], $result['message']);
 
-            return $this->redirectToRoute($result['type'] === 'success' ? 'app_home' : 'app_register');
-        }  
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form,
         ]);

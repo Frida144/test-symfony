@@ -39,7 +39,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->userService->saveUser($user);
+            $this->userService->editProfile($user);
 
             $this->addFlash('notice', 'Le profil de ' . $user->getFirstname() . ' a été modifié');
 
