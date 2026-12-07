@@ -9,7 +9,7 @@
 
     <div class="mb-4">
         {% if user.icon %}
-    <img src="{{ asset('images/' ~ user.icon) }}" alt="Photo de {{ user.firstname }}" class="w-16 h-16 rounded-full object-cover">
+    <img src="{{ asset(user.icon == 'profile.png' ? 'images/profile.png' : 'uploads/images/' ~ user.icon) }}" alt="Photo de {{ user.firstname }}" class="w-16 h-16 rounded-full object-cover">
         {% else %}
     <div class="w-16 h-16 rounded-full bg-violet-200 flex items-center justify-center">
         {{ user.firstname|first|upper }}

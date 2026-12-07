@@ -21,6 +21,18 @@
             attr: {class: input_class, placeholder: 'Nom'},
             error_item_class: 'mt-1 text-sm text-rose-600'
         }) }}
+        {{ form_row(form.email, {
+            row_attr: {class: 'flex flex-col'},
+            label_attr: {class: label_class},
+            attr: {class: input_class, placeholder: 'Email'},
+            error_item_class: 'mt-1 text-sm text-rose-600'
+        })}}
+        {{ form_row(form.icon, {
+            row_attr: {class: 'flex flex-col'},
+            label_attr: {class: label_class},
+            attr: {class: 'mt-1 text-sm text-slate-700', accept: 'image/png,image/jpeg'},
+            error_item_class: 'mt-1 text-sm text-rose-600'
+        }) }}
 
     {{ form_end (form) }}
 

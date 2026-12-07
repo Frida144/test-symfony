@@ -12,6 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Form\ProfileType;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
+
 class UserController extends AbstractController
 {
     public function __construct(
@@ -39,16 +40,14 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->userService->saveUser($user);
-
-            $this->addFlash('notice', 'Le profil de ' . $user->getFirstname() . ' a été modifié');
-
+            $flash = $this->userService->edit($user, $form->get('icon')->getData());
+            $this->addFlash($flash["type"], $flash["message"]);
             return $this->redirectToRoute('app_profile');
         }
 
         return $this->render('user/profile_new_edit.html.twig', [
             'form'=> $form,
-            'user' => $user
+            'user' => $user,
         ]); 
     }
 
