@@ -18,3 +18,7 @@ Reponse : permet d'adapter le layout existant coté admin au lieu de tout remodi
 Questions : pourquoi ne pas utiliser md5() ou sha256() ? Pourquoi persist() n'est-il pas nécessaire pour une entité existante déjà managée ? Quel serait l'intérêt de réutiliser ce service depuis une commande Symfony ?
 
 Reponses : Pas de md5() ni sha256() : ces fonctions sont trop rapides, donc faciles à casser par force brute et le persist() n'est pas adapter au entité existante chargée depuis la base est déjà suivie par Doctrine, et flush() suffit pour générer l'UPDATE. 
+
+Question : quel problème le pattern Post/Redirect/Get permet-il d'éviter lorsque l'utilisateur actualise la page après une modification réussie ?
+
+Reponse : il evite la double soumission du formulaire

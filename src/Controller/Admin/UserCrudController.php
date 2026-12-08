@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Form\ChangePasswordType;
+use App\Service\UserService;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
@@ -77,7 +78,8 @@ class UserCrudController extends AbstractCrudController
     #[IsGranted('ROLE_ADMIN')]
     public function changePassword(
         #[MapEntity(id: 'id')] User $user,
-        Request $request
+        Request $request,
+        UserService $userService
     ): Response {
         $form = $this->createForm(ChangePasswordType::class);
         $form->handleRequest($request);
@@ -85,14 +87,17 @@ class UserCrudController extends AbstractCrudController
         if ($form->isSubmitted() && $form->isValid()) {
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // Étape intermédiaire : aucune écriture en base.
-            $this->addFlash('info', 'Formulaire valide. Aucune écriture en base de données effectuée.');
+            $userService->changePassword($user, $plainPassword);
+
+            $this->addFlash('success', sprintf('Le mot de passe de %s a été modifié.', $user->getEmail()));
+
+            return $this->redirectToRoute('admin_user_index');
         }
 
         return $this->render('admin/user/change_password.html.twig', [
             'user' => $user,
             'form' => $form->createView(),
-        ]);
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     public function configureFields(string $pageName): iterable
