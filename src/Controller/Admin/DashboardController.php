@@ -8,6 +8,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ThemeColor;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
@@ -28,7 +30,8 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Book Library');
+            ->setTitle('Book Library')
+            ->setTheme(Theme::new()->primaryColor(ThemeColor::Fuchsia));
     }
 
     public function configureMenuItems(): iterable
