@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -47,6 +48,9 @@ class UserCrudController extends AbstractCrudController
                 ->setUploadDir('public/uploads/images/')
                 ->hideOnIndex()
                 ->setUploadedFileNamePattern('[uuid].[extension]'),
+           AssociationField::new('profilIcon', 'Icône de profil')->renderAsEmbeddedForm(
+                ProfilIconCrudController::class, 'create_profil_icon', 'edit_profil_icon'
+                ),
 
         ];
     }

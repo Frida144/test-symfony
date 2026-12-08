@@ -2,7 +2,9 @@
 
 namespace App\Form;
 
+use App\Entity\ProfilIcon;
 use App\Entity\User;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -55,6 +57,13 @@ class ProfileType extends AbstractType
             ->add('edit', SubmitType::class, [
                 'label' => 'Editer',
                 'attr' => ['class' => 'btn mt-2'],
+            ])
+            ->add('profilIcon', EntityType::class, [
+                'class' => ProfilIcon::class,
+                'label' => 'Icône de profil',
+                'choice_label' => 'name',
+                'required' => false,
+                'placeholder' => 'Aucune icône',
             ])
         ;
     }

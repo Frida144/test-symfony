@@ -8,6 +8,12 @@
     <h1 class="text-2xl font-bold text-violet-700 mb-4">Profil de {{ app.user.firstname }}</h1>
 
     {{form_start(form, {attr: {class: 'flex flex-col gap-5', novalidate: 'novalidate'}}) }}
+        {{ form_row(form.profilIcon, {
+            row_attr: {class: 'flex flex-col'},
+            label_attr: {class: label_class},
+            attr: {class: input_class},
+            error_item_class: 'mt-1 text-sm text-rose-600'
+        }) }}
         {{ form_row(form.firstname, {
             row_attr: {class: 'flex flex-col'},
             label_attr: {class: label_class},
@@ -39,6 +45,7 @@
             attr: {class: 'mt-1 text-sm text-slate-700', accept: 'image/png,image/jpeg'},
             error_item_class: 'mt-1 text-sm text-rose-600'
         }) }}
+        
 
     {{ form_end (form) }}
 
