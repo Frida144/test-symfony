@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Image;
 
 class ProfileType extends AbstractType
@@ -18,46 +19,50 @@ class ProfileType extends AbstractType
     {
         $builder
             ->add('firstname', TextType::class, [
-                'label' => 'Prénom',
-                'attr' => ['placeholder' => 'Prénom'],
+                'label' => 'Modifier votre Prénom',
                 'required' => true,
                 'empty_data' => '',
             ])
             ->add('lastname', TextType::class, [
-                'label' => 'Nom de famille',
-                'attr' => ['placeholder' => 'Nom de famille'],
+                'label' => 'Modifier votre Nom',
                 'required' => true,
                 'empty_data' => '',
             ])
-             ->add('email', EmailType::class, [
+            ->add('email', EmailType::class, [
                 'label' => 'Email',
-                'attr' => ['placeholder' => 'Email'],
-                'required' => true,
-                'empty_data' => '',
+                'disabled' => true,
             ])
-            ->add('icon', FileType::class, [
-                'label' => 'Image de profil',
+            ->add('updateEmail', EmailType::class, [
+                'label' => 'Modifier votre Email',
+                'mapped' => false,
+                'required' => false,
+                'empty_data' => '',
+                'constraints' => [
+                    new Email(),
+                ],
+            ])
+            ->add('img', FileType::class, [
+                'label' => 'Image de profil (PNG/JPG file)',
                 'mapped' => false,
                 'required' => false,
                 'constraints' => [
                     new Image(
                         maxSize: '1024k',
-                        extensions: ['jpg', 'jpeg', 'png'],
+                        extensions: ['png', 'jpg', 'jpeg'],
                     ),
                 ],
             ])
-            ->add('save', SubmitType::class, [
-                'label' => $options['label_save_edit'],
-                'attr' => ['class' => 'btn mt-2']
-            ]) ;
+            ->add('edit', SubmitType::class, [
+                'label' => 'Editer',
+                'attr' => ['class' => 'btn mt-2'],
+            ])
+        ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        
         $resolver->setDefaults([
             'data_class' => User::class,
-            'label_save_edit' => 'Modifier le profil',
         ]);
     }
 }

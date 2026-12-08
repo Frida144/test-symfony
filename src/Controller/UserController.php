@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\DTO\UpdateUserDTO;
 use App\Entity\User;
 use App\Service\UserService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,26 +30,35 @@ class UserController extends AbstractController
     }
 
 
-    #[Route(path: '/profile/edit', name: 'app_profile_edit', methods: ['GET', 'POST'])]
+    #[Route(path: '/profile/edit', name: 'user_profile_edit', methods: ['GET', 'POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
-    public function editprofile(Request $request, #[CurrentUser] User $user): Response
+   public function edit(#[CurrentUser] User $user, Request $request): Response
     {
-        $form = $this->createForm(ProfileType::class, $user, [
-            'label_save_edit' => 'Editer',
-        ]);
+        $form = $this->createForm(ProfileType::class, $user);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $flash = $this->userService->edit($user, $form->get('icon')->getData());
+
+            $flash = $this->userService->editProfile(
+                new UpdateUserDTO(
+                    $user->getFirstname(),
+                    $user->getLastname(),
+                    $user->getEmail(),
+                    $form->get('updateEmail')->getData(),
+                    $form->get('img')->getData() ?? null
+                )
+            );
+
             $this->addFlash($flash["type"], $flash["message"]);
-            return $this->redirectToRoute('app_profile');
+
+            return $this->redirectToRoute('user_profile_edit');
         }
 
-        return $this->render('user/profile_new_edit.html.twig', [
-            'form'=> $form,
-            'user' => $user,
-        ]); 
+        return $this->render('user/profile_edit.html.twig', [
+            'form' => $form
+        ]);
     }
+    
 
 }

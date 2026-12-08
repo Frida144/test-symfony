@@ -24,18 +24,12 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
+            //Le mot de passe est déjà hashé par hash_property_path (RegistrationFormType)
+            //Récupération du fichier
+            $file = $form->get('icon')->getData();
 
-            $user->setPassword($plainPassword);
-
-           //Recuperation de l'image
-        $file = $form->get('icon')->getData();
-        if(null != $file){
-            $fileName = $file->getClientOriginalName();
-            $user->setIcon($fileName);
-            $file->move('images/', $file->getClientOriginalName());
-        }
-            $result = $this->userService->create($user);
+            //Appel du service
+            $result = $this->userService->create($user, $file);
             $this->addFlash($result['type'], $result['message']);
 
             return $this->redirectToRoute($result['type'] === 'success' ? 'app_home' : 'app_register');

@@ -3,12 +3,15 @@
 namespace App\Service;
 
 use App\Entity\User;
-use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Service\UploadFileService;
+use Doctrine\ORM\Exception\ORMException;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use App\DTO\UpdateUserDTO;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserService
 {
@@ -34,43 +37,101 @@ class UserService
 
         $this->em->flush();
     }
-    public function create(User $user): array
+    public function create(User $user, ?UploadedFile $file = null): array
     {
-        if ($this->userRepository->findOneBy(['email' => $user->getEmail()])) {
-            return ['type' => 'danger', 'message' => 'Cet email est déjà utilisé'];
-        }
-        $user->setPassword($this->passwordHasher->hashPassword($user, $user->getPassword()));
-
-        $this->saveUser($user);
-
-        return ['type' => 'success', 'message' => 'L\'utilisateur a été créé avec succès'];
-    }
-    public function edit(User $user, ?UploadedFile $file = null): array
-    {
-
-        $existingUser = $this->userRepository->findOneBy(["email" => $user->getEmail()]);
-
-        if ($existingUser && $existingUser->getId() !== $user->getId()) {
-            return ["type" => "danger", "message" => "L'email " . $user->getEmail() . " est déjà utilisé"];
-        }
+        //Erreur de validations
         $errors = $this->validator->validate($user);
-        if (count($errors) > 0) {
-            $errorMessages = [];
-            foreach ($errors as $error) {
-                $errorMessages[] = $error->getMessage();
-            }
-            return ["type" => "danger", "message" => implode(", ", $errorMessages)];
+
+        //Test si on a des erreurs de validation
+        if(count($errors) > 0) {
+            //récupération du premier message d'erreur
+            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
         }
 
+        //Setter le nom de l'image par défaut
+        $user->setIcon('profile.png');
+
+        //Vérifier si le compte n'existe pas déja
+        if ($this->userRepository->findOneBy(["email" => $user->getEmail()])) {
+
+            return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
+        }
+
+        //Récupération du fichier
         if ($file) {
             try {
-                $user->setIcon($this->upload->upload($file));
+                //Appel du service
+                $newFilename = $this->upload->upload($file);
+                //Set du nom du fichier renommé
+                $user->setIcon($newFilename);
             } catch (FileException $e) {
-                return ["type" => "danger", "message" => "Impossible d'enregistrer l'image"];
+                return ["type" => "warning", "message" => $e->getMessage()];
             }
         }
 
-        $this->saveUser($user);
-        return ['type' => 'success', 'message' => 'L\'utilisateur a été modifié avec succès'];
+        try {
+            //persister
+            $this->em->persist($user);
+            //flush
+            $this->em->flush();
+
+        } catch (ORMException $or) {
+
+            return ["type" => "danger", "message" => "Enregistrement impossible"];
+        }
+
+        return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été ajouté"];
+    }
+
+    public function editProfile(UpdateUserDTO $userDTO): array
+    {
+        $errors = $this->validator->validate($userDTO);
+        
+        //Test si on a des erreurs de validation
+        if(count($errors) > 0) {
+            //récupération du premier message d'erreur
+            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
+        }
+
+        //Récupération d'un compte
+        $existUser = $this->userRepository->findOneBy(["email"=> $userDTO->updateEmail]);
+
+        //Test si l'email est différent du précédent et n'existe pas déja
+        if ($userDTO->updateEmail != $userDTO->email && $existUser) {
+            return ["type"=> "danger", "message"=> "Le compte existe déja"];
+        }
+        
+
+        //Récupération du compte et mise à jour
+        $user = $this->userRepository->findOneBy(["email"=> $userDTO->email]);
+        $user
+            ->setFirstname($userDTO->firstname)
+            ->setlastname($userDTO->lastname)
+            ->setEmail($userDTO->updateEmail == "" ?$userDTO->email : $userDTO->updateEmail);
+
+        //Récupération du fichier
+        if ($userDTO->file) {
+            try { 
+                //Appel du service
+                $newFilename = $this->upload->upload($userDTO->file);
+                //Set du nom du fichier renommé
+                $user->setIcon($newFilename);
+            } catch (FileException $e) {
+                return ["type" => "warning", "message" => $e->getMessage()];
+            }
+        }
+        
+        try {
+            //persister
+            $this->em->persist($user);
+            //flush
+            $this->em->flush();
+
+        } catch (ORMException $or) {
+
+            return ["type" => "danger", "message" => "Enregistrement impossible"];
+        }
+        
+        return ["type" => "success", "message" => "Le compte a été mise à jour"];
     }
 }
