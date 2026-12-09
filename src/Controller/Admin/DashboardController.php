@@ -7,7 +7,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ThemeColor;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 
@@ -16,16 +15,12 @@ class DashboardController extends AbstractDashboardController
 {
 
     public function __construct(
-        private AdminUrlGenerator $adminUrlGenerator
     ) {}
     
     public function index(): Response
-    {
-        $url = $this->adminUrlGenerator
-        ->setController(CategoryCrudController::class)
-        ->generateUrl();
-        return $this->redirect($url);
-    }
+{
+    return $this->render('admin/dashboard.html.twig');
+}
 
     public function configureDashboard(): Dashboard
     {

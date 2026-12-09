@@ -16,31 +16,7 @@ class BookRepository extends ServiceEntityRepository
         parent::__construct($registry, Book::class);
     }
 
-//    /**
-//     * @return Book[] Returns an array of Book objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('b')
-//            ->andWhere('b.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('b.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Book
-//    {
-//        return $this->createQueryBuilder('b')
-//            ->andWhere('b.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
-     public function findByTitle(string $title): array
+    public function findByTitle(string $title): array
     {
         return $this->createQueryBuilder('b')
             ->andWhere('b.title LIKE :title')
@@ -91,5 +67,61 @@ class BookRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    public function countBooks(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(b.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+    public function countReservedBooks(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(DISTINCT b.id)')
+            ->innerJoin('b.users', 'u')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+    public function countReservations(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(u.id)')
+            ->innerJoin('b.users', 'u')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+    public function countUnreservedBooks(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('COUNT(b.id)')
+            ->leftJoin('b.users', 'u')
+            ->andWhere('u.id IS NULL')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+    public function countBooksByCategory(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('c.name AS category')
+            ->addSelect('COUNT(b.id) AS total')
+            ->innerJoin('b.categories', 'c')
+            ->groupBy('c.id, c.name')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('c.name', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+    }
+     public function findTopReservedBooks(int $limit = 5):array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('b.id, b.title')
+            ->addSelect('COUNT (b.id) AS total')
+            ->innerJoin('b.users', 'u')
+            ->groupBy('b.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getScalarResult();
     }
 }
