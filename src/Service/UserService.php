@@ -13,14 +13,15 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use App\DTO\UpdateUserDTO;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+
 class UserService
 {
     public function __construct(
         private readonly UserRepository $userRepository,
         private readonly EntityManagerInterface $em,
-        private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly ValidatorInterface $validator,
         private readonly UploadFileService $upload,
+        private readonly UserPasswordHasherInterface $passwordHasher
     ) {}
 
     public function getUsers(): array
@@ -43,9 +44,9 @@ class UserService
         $errors = $this->validator->validate($user);
 
         //Test si on a des erreurs de validation
-        if(count($errors) > 0) {
+        if (count($errors) > 0) {
             //récupération du premier message d'erreur
-            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
+            return ["type" => "warning", "message" => $errors[0]->getMessage()];
         }
 
         //Setter le nom de l'image par défaut
@@ -74,7 +75,6 @@ class UserService
             $this->em->persist($user);
             //flush
             $this->em->flush();
-
         } catch (ORMException $or) {
 
             return ["type" => "danger", "message" => "Enregistrement impossible"];
@@ -86,32 +86,32 @@ class UserService
     public function editProfile(UpdateUserDTO $userDTO): array
     {
         $errors = $this->validator->validate($userDTO);
-        
+
         //Test si on a des erreurs de validation
-        if(count($errors) > 0) {
+        if (count($errors) > 0) {
             //récupération du premier message d'erreur
-            return ["type"=>"warning", "message" =>$errors[0]->getMessage()];
+            return ["type" => "warning", "message" => $errors[0]->getMessage()];
         }
 
         //Récupération d'un compte
-        $existUser = $this->userRepository->findOneBy(["email"=> $userDTO->updateEmail]);
+        $existUser = $this->userRepository->findOneBy(["email" => $userDTO->updateEmail]);
 
         //Test si l'email est différent du précédent et n'existe pas déja
         if ($userDTO->updateEmail != $userDTO->email && $existUser) {
-            return ["type"=> "danger", "message"=> "Le compte existe déja"];
+            return ["type" => "danger", "message" => "Le compte existe déja"];
         }
-        
+
 
         //Récupération du compte et mise à jour
-        $user = $this->userRepository->findOneBy(["email"=> $userDTO->email]);
+        $user = $this->userRepository->findOneBy(["email" => $userDTO->email]);
         $user
             ->setFirstname($userDTO->firstname)
             ->setlastname($userDTO->lastname)
-            ->setEmail($userDTO->updateEmail == "" ?$userDTO->email : $userDTO->updateEmail);
+            ->setEmail($userDTO->updateEmail == "" ? $userDTO->email : $userDTO->updateEmail);
 
         //Récupération du fichier
         if ($userDTO->file) {
-            try { 
+            try {
                 //Appel du service
                 $newFilename = $this->upload->upload($userDTO->file);
                 //Set du nom du fichier renommé
@@ -120,18 +120,25 @@ class UserService
                 return ["type" => "warning", "message" => $e->getMessage()];
             }
         }
-        
+
         try {
             //persister
             $this->em->persist($user);
             //flush
             $this->em->flush();
-
         } catch (ORMException $or) {
 
             return ["type" => "danger", "message" => "Enregistrement impossible"];
         }
-        
+
         return ["type" => "success", "message" => "Le compte a été mise à jour"];
+    }
+    public function changePassword(
+        User $user,
+        string $plainPassword
+    ): void {
+        $hashedPassword = $this->passwordHasher->hashPassword($user, $plainPassword);
+        $user->setPassword($hashedPassword);
+        $this->em->flush();
     }
 }
