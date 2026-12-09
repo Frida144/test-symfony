@@ -117,9 +117,12 @@ class BookRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('b')
             ->select('b.id, b.title')
-            ->addSelect('COUNT (b.id) AS total')
+            ->addSelect('COUNT(u.id) AS total')
             ->innerJoin('b.users', 'u')
             ->groupBy('b.id')
+            ->addGroupBy('b.title')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('b.id', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getScalarResult();

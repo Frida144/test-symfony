@@ -9,18 +9,24 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ThemeColor;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
+use App\Service\StatisticsService;
+
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
 
     public function __construct(
+        private readonly StatisticsService $statisticsService,
     ) {}
-    
+
     public function index(): Response
-{
-    return $this->render('admin/dashboard.html.twig');
-}
+    {
+        return $this->render('admin/dashboard.html.twig', [
+            'stats' => $this->statisticsService->getDashboardStats(),
+        ]);
+    }
+
 
     public function configureDashboard(): Dashboard
     {
