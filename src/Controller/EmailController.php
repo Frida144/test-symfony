@@ -9,21 +9,30 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use App\Entity\User;
 
 class EmailController extends AbstractController{
 #[Route('/email', name: 'app_email')]
     public function index(MailerInterface $mailer): Response
     {
-        $email = new Email()
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $email = new TemplatedEmail()
             ->from('hello@example.com')
-            ->to('you@example.com')
+            ->to($user->getEmail())
             //->cc('cc@example.com')
             //->bcc('bcc@example.com')
             //->replyTo('fabien@example.com')
             //->priority(Email::PRIORITY_HIGH)
             ->subject('Time for Symfony Mailer!')
             ->text('Sending emails is fun again!')
-            ->html('<p>See Twig integration for better HTML integration!</p>');
+            ->htmlTemplate('email/welcome.html.twig')
+            ->context([
+                'username'   => $user->getFirstname(),
+                'user_email' => $user->getEmail(),
+            ])
+        ;
         try {
 
             $mailer->send($email);
